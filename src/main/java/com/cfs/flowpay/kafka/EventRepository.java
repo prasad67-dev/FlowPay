@@ -26,4 +26,6 @@ public interface EventRepository extends JpaRepository<Event, String> {
     List<Event> findPendingEvents(
             @Param("now") Instant now
     );
+
+    List<Event> findTop50ByConsumedAtIsNullOrderByCreatedAtAsc();
 }
