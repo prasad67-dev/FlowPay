@@ -3,6 +3,7 @@ package com.cfs.flowpay.kafka;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Component;
         havingValue = "true"
 )
 public class DatabaseEventJobs {
+
+    @Value("${app.jobs-enabled:true}")
+    private boolean jobsEnabled;
 
     private static final Logger log =
             LoggerFactory.getLogger(DatabaseEventJobs.class);
@@ -30,6 +34,10 @@ public class DatabaseEventJobs {
 
     @Scheduled(fixedDelay = 3000)
     public void processPendingEvents() {
+
+        if (!jobsEnabled) {
+            return;
+        }
 
         for (Event event :
                 events.findTop50ByConsumedAtIsNullOrderByCreatedAtAsc()) {
