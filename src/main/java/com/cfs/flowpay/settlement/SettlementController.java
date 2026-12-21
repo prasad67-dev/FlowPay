@@ -13,33 +13,34 @@ public class SettlementController {
     private final SettlementService service;
     private final MerchantService merchants;
 
-    public SettlementController(SettlementService service, MerchantService merchants) {
+    public SettlementController(
+            SettlementService service,
+            MerchantService merchants
+    ) {
         this.service = service;
         this.merchants = merchants;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Settlement create(@RequestHeader("X-Api-Key") String key, @RequestHeader("Idempotency-Key") String ik)
-    {
-        return service.create(merchants.authenticated(key).id,ik);
+    public Settlement create(
+            @RequestHeader("X-Api-Key") String key,
+            @RequestHeader("Idempotency-Key") String ik,
+            @RequestParam("bankAccountId") String bankAccountId
+    ) {
+        return service.create(
+                merchants.authenticated(key).id,
+                ik,
+                bankAccountId
+        );
     }
 
     @GetMapping
-    public List<Settlement> list(@RequestHeader("X-Api-Key") String key)
-    {
-        return service.list(merchants.authenticated(key).id);
+    public List<Settlement> list(
+            @RequestHeader("X-Api-Key") String key
+    ) {
+        return service.list(
+                merchants.authenticated(key).id
+        );
     }
-
 }
-
-
-
-
-
-
-
-
-
-
-

@@ -23,4 +23,13 @@ public class Settlement extends BaseEntity {
 
     @Column(nullable = false,length=48)
     public String status="SETTLED";
+
+    @Column( length = 30)
+    public String bankCode;
+
+    @Column(length = 100)
+    public String bankName;
+
+    @Column( length = 30)
+    public String bankAccountNumber;
 }
