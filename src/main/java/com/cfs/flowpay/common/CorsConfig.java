@@ -14,10 +14,10 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/api/**")
-                        .allowedOrigins(
-                                "http://localhost:5000",
-                                "http://127.0.0.1:5000"
+                registry.addMapping("/**")
+                        .allowedOriginPatterns(
+                                "http://localhost:*",
+                                "http://127.0.0.1:*"
                         )
                         .allowedMethods(
                                 "GET",
@@ -26,11 +26,7 @@ public class CorsConfig {
                                 "DELETE",
                                 "OPTIONS"
                         )
-                        .allowedHeaders(
-                                "Content-Type",
-                                "Accept",
-                                "X-Api-Key"
-                        )
+                        .allowedHeaders("*")
                         .allowCredentials(false)
                         .maxAge(3600);
             }
