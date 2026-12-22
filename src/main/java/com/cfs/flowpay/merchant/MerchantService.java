@@ -242,6 +242,7 @@ public class MerchantService {
 
 
 
+
     public void validate(String value) {
 
         if (value == null || value.isBlank()) {
@@ -249,26 +250,31 @@ public class MerchantService {
         }
 
         try {
-            URI u = URI.create(value);
+            URI uri = URI.create(value.trim());
 
-            String scheme = u.getScheme();
-            String host = u.getHost();
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
 
-            if (scheme == null
-                    || !scheme.equalsIgnoreCase("https")
-                    || host == null
-                    || !allowedHost.contains(host.toLowerCase())
-                    || u.getUserInfo() != null
-                    || u.getFragment() != null) {
-
-                throw new IllegalStateException();
+            if (scheme == null || !scheme.equalsIgnoreCase("https")) {
+                throw ApiException.bad("Webhook URL must use HTTPS");
             }
 
-        } catch (Exception e) {
-            throw ApiException.bad(
-                    "Webhook URL must use HTTPS and an approved hostname"
-            );
+            if (host == null) {
+                throw ApiException.bad("Invalid webhook URL hostname");
+            }
+
+            if (!allowedHost.contains(host.toLowerCase())) {
+                throw ApiException.bad("Webhook hostname is not approved: " + host);
+            }
+
+            if (uri.getUserInfo() != null || uri.getFragment() != null) {
+                throw ApiException.bad("Webhook URL contains unsupported components");
+            }
+
+        } catch (IllegalArgumentException e) {
+            throw ApiException.bad("Invalid webhook URL format");
         }
     }
+
 
 }
