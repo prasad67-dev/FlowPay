@@ -175,6 +175,70 @@ public class MerchantService {
         );
     }
 
+    public MerchantDtos.WebhookConfig getWebhookConfig(String merchantId) {
+
+        Merchant merchant = repo.findById(merchantId)
+                .orElseThrow(ApiException::missing);
+
+        boolean configured = merchant.webhookUrl != null
+                && !merchant.webhookUrl.isBlank();
+
+        return new MerchantDtos.WebhookConfig(
+                merchant.webhookUrl,
+                configured
+        );
+    }
+
+    @Transactional
+    public MerchantDtos.WebhookConfig updateWebhookConfig(
+            String merchantId,
+            MerchantDtos.WebhookConfigUpdate request
+    ) {
+        Merchant merchant = lock(merchantId);
+
+        validate(request.webhookUrl());
+
+        merchant.webhookUrl = request.webhookUrl();
+
+        audit.record(
+                merchant.id,
+                "WEBHOOK_CONFIG_UPDATED",
+                merchant.id,
+                "Webhook URL configuration updated"
+        );
+
+        boolean configured = merchant.webhookUrl != null
+                && !merchant.webhookUrl.isBlank();
+
+        return new MerchantDtos.WebhookConfig(
+                merchant.webhookUrl,
+                configured
+        );
+    }
+
+    @Transactional
+    public MerchantDtos.WebhookSecretResponse rotateWebhookSecret(
+            String merchantId
+    ) {
+        Merchant merchant = lock(merchantId);
+
+        String newSecret = SecretGenerator.generate("whsec");
+
+        merchant.webhookSecret = newSecret;
+
+        audit.record(
+                merchant.id,
+                "WEBHOOK_SECRET_ROTATED",
+                merchant.id,
+                "Webhook signing secret rotated"
+        );
+
+        return new MerchantDtos.WebhookSecretResponse(
+                newSecret,
+                "Webhook signing secret rotated successfully"
+        );
+    }
+
 
 
 

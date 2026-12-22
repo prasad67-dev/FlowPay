@@ -18,4 +18,18 @@ public class MerchantDtos {
     {}
 
     public record Registered(Merchant merchant,String apiKey,String webhookSecret){}
+
+    public record WebhookConfig(
+            String webhookUrl,
+            boolean configured
+    ) {}
+
+    public record WebhookConfigUpdate(
+            @Size(max = 100) String webhookUrl
+    ) {}
+
+    public record WebhookSecretResponse(
+            String webhookSecret,
+            String message
+    ) {}
 }
